@@ -1,45 +1,51 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 // Layouts
 import MainLayout from '../layouts/MainLayout';
 import AuthLayout from '../layouts/AuthLayout';
+import PublicLayout from '../layouts/PublicLayout'; // NEW
 
 // Security Gatekeeper
 import ProtectedRoute from './ProtectedRoute';
 
-// Pages
-import Landing from '../pages/Landing';
-import Login from '../pages/Login';
-import Dashboard from '../pages/Dashboard';
-import RegisterProperty from '../pages/RegisterProperty';
-import TransferOwnership from '../pages/TransferOwnership';
-import VerifyProperty from '../pages/VerifyProperty';
-import PropertyDetails from '../pages/PropertyDetails';
-import History from '../pages/History';
+// --- Pages ---
+
+// Public Zone
+import Landing from '../pages/public/Landing';
+import PublicLedger from '../pages/public/PublicLedger'; // NEW
+import GlobalVerify from '../pages/public/GlobalVerify';
+
+// Auth Zone
+import Login from '../pages/auth/Login';
+
+// Portal Zone (Protected)
+import UserDashboard from '../pages/portal/UserDashboard';
+import RegisterProperty from '../pages/portal/RegisterProperty';
+import TransferAssets from '../pages/portal/TransferAssets';
+import PropertyDetails from '../pages/portal/PropertyDetails';
+import UserHistory from '../pages/portal/UserHistory';
+
+// Common
 import NotFound from '../pages/NotFound';
 
-/**
- * AppRoutes: The Central Traffic Controller
- * ----------------------------------------
- * Public: Landing Page (/)
- * Auth: Login Identity Challenge (/auth/login)
- * Protected: All Dashboard & Registry features (Locked via ProtectedRoute)
- */
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* 1. Public Route: Marketing & Intro */}
-      <Route path="/" element={<Landing />} />
+      
+      {/* 1. PUBLIC EXPLORER ZONE (No Sidebar, Top Nav) */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Landing />} />
+        <Route path="/ledger" element={<PublicLedger />} />
+        <Route path="/verify" element={<GlobalVerify />} />
+      </Route>
 
-      {/* 2. Authentication Flow: Identity Verification */}
+      {/* 2. AUTHENTICATION ZONE */}
       <Route path="/auth" element={<AuthLayout />}>
-        {/* Redirect /auth to /auth/login */}
         <Route index element={<Navigate to="login" replace />} />
         <Route path="login" element={<Login />} />
       </Route>
 
-      {/* 3. Protected App Routes: Registry Management */}
+      {/* 3. PROTECTED PORTAL ZONE (Sidebar + User Header) */}
       <Route 
         element={
           <ProtectedRoute>
@@ -47,21 +53,25 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route path="/dashboard" element={<Dashboard />} />
+        {/* Redirect base /portal or similar if needed, or just use /dashboard */}
+        <Route path="/dashboard" element={<UserDashboard />} />
         
         {/* Property Operations */}
         <Route path="/register" element={<RegisterProperty />} />
-        <Route path="/transfer" element={<TransferOwnership />} />
+        <Route path="/transfer" element={<TransferAssets />} />
         <Route path="/property/:id" element={<PropertyDetails />} />
         
-        {/* Ledger & Verification */}
-        <Route path="/verify" element={<VerifyProperty />} />
-        <Route path="/history" element={<History />} />
+        {/* Personal Activity */}
+        <Route path="/history" element={<UserHistory />} />
+        
+        {/* Verify can also exist here if you want it inside the sidebar too */}
+        <Route path="/portal-verify" element={<GlobalVerify />} />
       </Route>
 
-      {/* 4. 404 Fallback */}
+      {/* 4. ERROR HANDLING */}
       <Route path="/404" element={<NotFound />} />
       <Route path="*" element={<Navigate to="/404" replace />} />
+
     </Routes>
   );
 }
